@@ -67,3 +67,4 @@ export const updateEmployerProfileAction = async (data: employerProfileData) => 
     }
 }
 
+

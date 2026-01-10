@@ -1,12 +1,16 @@
-import EmployerJobForm from "@/features/employers/components/EmployerJobForm";
-import React from "react";
+import EmployerJobList from "@/features/employers/components/EmployerJobList";
 
 const page = () => {
+
+
+  
+
+
   return (
-    <div>
-      <h1 className="mb-5">Post a New Job</h1>
-      <EmployerJobForm />
-    </div>
+    <main className="max-w-6xl mx-auto px-4 py-6 space-y-4">
+      <h1 className="text-2xl font-semibold">My Job Posts</h1>
+      <EmployerJobList />
+    </main>
   );
 };
 
