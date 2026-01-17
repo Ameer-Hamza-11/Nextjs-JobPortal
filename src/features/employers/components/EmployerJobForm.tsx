@@ -40,10 +40,19 @@ import {
   WORK_TYPE,
 } from "@/config/constant";
 import Tiptap from "@/components/text-editor";
-import { postEmployerJobAction } from "@/features/servers/jobs.action";
+import {
+  editEmployerJobAction,
+  job,
+  postEmployerJobAction,
+} from "@/features/servers/jobs.action";
 import { toast } from "sonner";
 
-const EmployerJobForm = () => {
+interface EmployerJobFormProps {
+  initialData?: job;
+  isEditMode?: boolean;
+}
+
+const EmployerJobForm = ({ initialData, isEditMode }: EmployerJobFormProps) => {
   const {
     register,
     handleSubmit,
@@ -52,25 +61,45 @@ const EmployerJobForm = () => {
   } = useForm({
     resolver: zodResolver(jobsSchema),
     defaultValues: {
-      minSalary: null,
-      maxSalary: null,
-      expireAt: null,
-      isFeatured: false,
+      title: initialData?.title ?? "",
+      jobType: initialData?.jobType ?? undefined,
+      workType: initialData?.workType ?? undefined,
+      jobLevel: initialData?.jobLevel ?? undefined,
+      location: initialData?.location ?? "",
+      tags: initialData?.tags ?? "",
+      minSalary: initialData?.minSalary ?? undefined,
+      maxSalary: initialData?.maxSalary ?? undefined,
+      salaryCurrency: initialData?.salaryCurrency ?? undefined,
+      salaryPeriod: initialData?.salaryPeriod ?? undefined,
+      minEducation: initialData?.minEducation ?? undefined,
+      experience: initialData?.experience ?? "",
+      description: initialData?.description ?? "",
+      expireAt: initialData?.expireAt ? new Date(initialData.expireAt) : null,
     },
   });
 
+  const isEdit = !!initialData;
   const handleFormSubmit = async (data: jobsSchemaType) => {
-    const result = await postEmployerJobAction(data);
-    result.status === "SUCCESS"
-      ? toast.success(result.message)
-      : toast.error(result.message);
+    if (isEdit) {
+      const result = await editEmployerJobAction(initialData.id, data);
+      result.status === "SUCCESS"
+        ? toast.success(result.message)
+        : toast.error(result.message);
+    } else {
+      const result = await postEmployerJobAction(data);
+      result.status === "SUCCESS"
+        ? toast.success(result.message)
+        : toast.error(result.message);
+    }
   };
 
   return (
-    <div  className="max-w-6xl mx-auto px-4 py-4 space-y-4">
+    <div className="max-w-6xl mx-auto px-4 py-4 space-y-4">
       {/* ===== Heading ===== */}
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">Post a Job</h1>
+        <h1 className="text-2xl font-semibold">
+          {initialData ? "Edit Job" : "Post a Job"}
+        </h1>
         <p className="text-sm text-muted-foreground">
           Fill in the details below to publish a job opening
         </p>
@@ -139,11 +168,15 @@ const EmployerJobForm = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {["location", "tags"].map((field) => (
             <div key={field} className="space-y-2">
-              <Label>{field === "location" ? "Location" : "Tags"} (Optional)</Label>
+              <Label>
+                {field === "location" ? "Location" : "Tags"} (Optional)
+              </Label>
               <div className="relative">
                 <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  placeholder={field === "location" ? "Remote / Karachi" : "React, Next.js"}
+                  placeholder={
+                    field === "location" ? "Remote / Karachi" : "React, Next.js"
+                  }
                   {...register(field as any)}
                   className="pl-10"
                 />
@@ -273,9 +306,7 @@ const EmployerJobForm = () => {
                   <PopoverTrigger asChild>
                     <Button variant="outline" className="w-full justify-start">
                       <CalendarIcon className="mr-2 h-4 w-4" />
-                      {field.value
-                        ? format(field.value, "PPP")
-                        : "Pick a date"}
+                      {field.value ? format(field.value, "PPP") : "Pick a date"}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="p-0">
@@ -328,14 +359,16 @@ const EmployerJobForm = () => {
 
         {/* Submit */}
         <div className="flex items-center gap-4">
-          <Button type="submit" disabled={isSubmitting}>
+          <Button type="submit" disabled={isSubmitting || !isDirty}>
             {isSubmitting && <Loader className="w-4 h-4 mr-2 animate-spin" />}
-            {isSubmitting ? "Saving Changes..." : "Save Changes"}
+            {!initialData && !isEditMode ? (
+              <> {isSubmitting ? "Saving Changes..." : "Save Changes"}</>
+            ) : (
+              <> {isSubmitting ? "Updating Changes..." : "Update Changes"}</>
+            )}
           </Button>
           {!isDirty && (
-            <p className="text-sm text-muted-foreground">
-              No changes to save
-            </p>
+            <p className="text-sm text-muted-foreground">No changes to save</p>
           )}
         </div>
       </form>

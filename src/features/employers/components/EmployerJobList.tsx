@@ -48,7 +48,7 @@ const EmployerJobList = () => {
   };
 
   const handleEdit = (jobId: number) => {
-    router.push(`/employer-dashboard/jobslist/${jobId}/edit`)
+    router.push(`/employer-dashboard/jobs/${jobId}/edit`)
     console.log("Edit job:", jobId);
   };
 
