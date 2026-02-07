@@ -4,9 +4,9 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 import { getCurrentUser } from "@/features/auth/server/auth.queries";
 // import EmployerNavbar from "@/features/employers/components/EmployerNavbar";
 import EmployerSidebar from "@/features/employers/components/EmployerSidebar";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
-export default async function RootLayout({
+export default async function EmployerLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -14,7 +14,7 @@ export default async function RootLayout({
 const user = await getCurrentUser();
 
 if (!user) redirect("/login");
-if (user.role !== "employer") redirect("/dashboard");
+if (user.role !== "employer") notFound()
 
   return (
     <div className="flex flex-col min-h-screen bg-background space-y-4">

@@ -99,7 +99,7 @@ export const jobs = mysqlTable("jobs", {
     minEducation: mysqlEnum("min_education", MIN_EDUCATION),
     isFeatured: boolean("is_featured").default(false).notNull(),
     deletedAt: timestamp("deleted_at", { mode: "string" }),
-    expireAt: timestamp("expire_at", { mode: "string" }),
+    expireAt: timestamp("expire_at", { mode: "date" }),
     createdAt: timestamp("created_at", { mode: "string" }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { mode: "string" }).defaultNow().notNull(),
 })
